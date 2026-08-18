@@ -1,0 +1,89 @@
+FIXITFELIX - MODEL TO MODULE MAPPING
+======================================
+
+ADMIN MODULE
+------------
+Manage users
+  -> Admin (actor), User (target)
+  -> Admin.DeactivateUser() / Admin.ReactivateUser()
+
+Manage categories
+  -> Admin (actor), Category (target)
+  -> Admin.CreateCategory()
+
+View reports/produce
+  -> Admin (actor), Ticket (aggregated data)
+  -> Admin.SummarizeTickets()
+
+Reassign ticket
+  -> Admin (actor), Ticket (owner of change), StaffAgent (new owner)
+  -> Admin.ReassignTicket() -> Ticket.Reassign()
+
+Communicate with staff
+  -> Reply, Notification
+  -> Notification.For()
+
+
+STAFF/AGENT MODULE
+-------------------
+Claim ticket
+  -> StaffAgent (actor), Ticket (owner of change)
+  -> StaffAgent.ClaimTicket() -> Ticket.Claim()
+
+Update ticket status
+  -> StaffAgent (actor), Ticket (owner of change)
+  -> StaffAgent.UpdateTicketStatus() -> Ticket.UpdateStatus()
+
+Escalate ticket
+  -> StaffAgent (actor), Ticket, Admin
+  -> StaffAgent.EscalateTicket() -> Ticket.Escalate()
+
+Communicate with customer
+  -> StaffAgent (actor), Reply
+  -> StaffAgent.ReplyToCustomer() / StaffAgent.AddInternalNote()
+
+
+CUSTOMER MODULE
+----------------
+Register/login
+  -> Customer (inherits User)
+  -> User.SetPassword() / User.VerifyPassword()
+
+Create support ticket
+  -> Customer (actor), Ticket (created)
+  -> Customer.SubmitTicket()
+
+View my tickets
+  -> Customer (actor), Ticket (via TicketsSubmitted)
+  -> direct property access, no method needed
+
+Reply/add information
+  -> Customer (actor), Reply
+  -> Customer.ReplyToTicket()
+
+Rate resolution
+  -> Customer (actor), Ticket (owner of change)
+  -> Customer.RateTicket() -> Ticket.Rate()
+
+View notification
+  -> User (shared base - Admin, StaffAgent, Customer all have this)
+  -> Notification.MarkAsRead()
+
+
+SUPPORTING MODELS (used across modules, not tied to one actor)
+-----------------------------------------------------------------
+Category    - used during ticket creation (routing) and Admin management
+Attachment  - used inside Reply when a file is attached
+AuditLog    - background recorder for actions worth tracking (login, 
+              status change, reassignment); not its own use case bubble
+Enums       - fixed value lists (TicketStatus, TicketPriority, etc.)
+              used internally by other models, not a model with data
+
+
+GENERAL RULE TO REMEMBER
+--------------------------
+The ACTOR'S class (Admin / StaffAgent / Customer) is where the action
+STARTS - that's the method called from the button-click code.
+
+The MODEL BEING ACTED ON (Ticket / User / Notification) owns the
+actual state change and validation rules - that's encapsulation.
